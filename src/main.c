@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <dirent.h>
+#include <sys/stat.h>
 
 int main (int argc, char* argv[])
 {
@@ -27,7 +28,33 @@ int main (int argc, char* argv[])
     
     while ((entry = readdir(logs_dir)) != NULL)
     {
-        printf("%s\n", entry->d_name);
+        char file_path[4096];
+        int written = snprintf(
+            file_path,
+            sizeof(file_path),
+            "%s/%s",
+            logs_path,
+            entry->d_name
+        );
+        
+        if (written < 0 || (size_t)written >= sizeof(file_path))
+        {
+            fprintf(stderr, "Cannot build path for: %s\n", entry->d_name);
+            continue;
+        }
+
+        struct stat st;
+        
+        if (stat(file_path, &st) == -1)
+        {
+            perror(file_path);
+            continue;
+        }
+
+        if (S_ISREG(st.st_mode))
+        {
+            printf("%s\n", file_path);
+        }
     }
 
     closedir(logs_dir);
