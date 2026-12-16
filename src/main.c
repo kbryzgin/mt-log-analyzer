@@ -115,7 +115,7 @@ int main (int argc, char* argv[])
 
         if (S_ISREG(st.st_mode))
         {
-            printf("%s\n", file_path);
+            process_file(file_path);
         }
     }
     
