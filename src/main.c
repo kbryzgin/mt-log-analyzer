@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <dirent.h>
 #include <sys/stat.h>
+#include <errno.h>
+#include <stdbool.h>
 
 int main (int argc, char* argv[])
 {
@@ -26,8 +28,24 @@ int main (int argc, char* argv[])
 
     struct dirent* entry;
     
-    while ((entry = readdir(logs_dir)) != NULL)
+    while (true)
     {
+        errno = 0;
+        entry = readdir(logs_dir);
+
+        if (entry == NULL)
+        {
+            if (errno != 0)
+            {
+                perror("Error reading directory");
+                closedir(logs_dir);
+                return EXIT_FAILURE;
+            }
+
+            break;
+        }
+
+
         char file_path[4096];
         int written = snprintf(
             file_path,
@@ -56,8 +74,13 @@ int main (int argc, char* argv[])
             printf("%s\n", file_path);
         }
     }
-
-    closedir(logs_dir);
-
+    
+    
+    if (closedir(logs_dir) == -1)
+    {
+        perror("Error closing directory");
+        return EXIT_FAILURE;
+    }
+    
     return EXIT_SUCCESS;
 }
